@@ -1,0 +1,42 @@
+# Local one-command stack: PostgreSQL + Tomato API/worker.
+# Usage: docker compose up --build
+# Then:  curl http://localhost:3000/api/health  and open http://localhost:3000/docs
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tomato
+    ports:
+      - "5432:5432"
+    volumes:
+      - tomato_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tomato"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/tomato
+      JWT_SECRET: ${JWT_SECRET:-local-compose-jwt-secret-change-me-0123456789}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_aiopen_r2_test}
+      ENABLE_EVAL_ACTORS: ${ENABLE_EVAL_ACTORS:-true}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@tomato.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-TomatoAdmin!2026}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-TomatoDemo!2026}
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-USD}
+    ports:
+      - "3000:3000"
+
+volumes:
+  tomato_pgdata:

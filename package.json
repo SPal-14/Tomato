@@ -1,0 +1,24 @@
+{
+  "name": "tomato-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tomato food delivery backend: orders, async dispatch, live rider tracking, payments, and grounded AI support.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrate-cli.js",
+    "simulate": "node scripts/simulate.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test:unit": "node --test test/unit.test.js",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.1",
+    "pg": "^8.13.1"
+  }
+}
