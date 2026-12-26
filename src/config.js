@@ -53,7 +53,9 @@ export function loadConfig(env = process.env) {
 
     workerEnabled: toBool(env.WORKER_ENABLED, true),
     workerConcurrency: toInt(env.WORKER_CONCURRENCY, 4),
-    workerPollMs: toInt(env.WORKER_POLL_MS, 100),
+    // Local enqueue wakes workers immediately; this poll is the cross-instance
+    // and crash-recovery fallback, so it can stay cheap while idle.
+    workerPollMs: toInt(env.WORKER_POLL_MS, 500),
     workerLeaseSeconds: toInt(env.WORKER_LEASE_SECONDS, 60),
     workerMaxAttempts: toInt(env.WORKER_MAX_ATTEMPTS, 5),
 

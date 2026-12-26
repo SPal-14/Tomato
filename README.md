@@ -168,7 +168,7 @@ All variables are read in [`src/config.js`](src/config.js); [`.env.example`](.en
 | Auth | `JWT_SECRET`, `JWT_TTL_SECONDS` | Production requires `JWT_SECRET` ≥ 16 chars; dev uses a throwaway fallback |
 | Payments | `PAYMENT_WEBHOOK_SECRET`, `WEBHOOK_TOLERANCE_SECONDS` | Production requires secret; tolerance `300` s |
 | Eval | `ENABLE_EVAL_ACTORS` | `false`; set `true` for evaluation |
-| Worker | `WORKER_ENABLED`, `WORKER_CONCURRENCY`, `WORKER_POLL_MS`, `WORKER_LEASE_SECONDS`, `WORKER_MAX_ATTEMPTS` | `true`, `4`, `100` ms, `60` s, `5` |
+| Worker | `WORKER_ENABLED`, `WORKER_CONCURRENCY`, `WORKER_POLL_MS`, `WORKER_LEASE_SECONDS`, `WORKER_MAX_ATTEMPTS` | `true`, `4`, `500` ms, `60` s, `5` |
 | Dispatch | `RIDER_OFFLINE_SECONDS`, `OFFER_TIMEOUT_SECONDS`, `DISPATCH_RADIUS_M`, `DISPATCH_RETRY_MS`, `DISPATCH_REOFFER_COOLDOWN_SECONDS` | `60`, `30`, `5000` m, `1000` ms, `120` s |
 | Locations | `LOCATION_HISTORY_ENABLED` | `true` |
 | Orders | `DEFAULT_CURRENCY`, `DEFAULT_PROMISE_MINUTES`, `DEFAULT_PREP_MINUTES`, `BASE_DELIVERY_FEE`, `DEFAULT_CITY_LAT/LNG` | `USD`, `45`, `15`, `2`, Bengaluru |

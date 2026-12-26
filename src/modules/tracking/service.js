@@ -80,6 +80,9 @@ export function createTrackingService({ pool, config, hub, logger = console }) {
   }
 
   async function publishSnapshot(orderId, type = 'order.updated') {
+    // Building a snapshot joins several tables. Skip that work entirely when
+    // nobody is watching this order (the common case under load).
+    if (hub.subscriberCount(orderId) === 0) return null;
     const snapshot = await getSnapshot(orderId, type);
     if (snapshot) hub.publish(orderId, snapshot);
     return snapshot;
@@ -91,15 +94,22 @@ export function createTrackingService({ pool, config, hub, logger = console }) {
        WHERE assigned_rider_id = $1 AND status IN ('ACCEPTED', 'READY', 'PICKED_UP')`,
       [riderId],
     );
-    const snapshots = [];
+    const items = [];
     for (const row of result.rows) {
+      if (hub.subscriberCount(row.id) === 0) {
+        // Keep the active order id in the response without paying for a join.
+        items.push({ order_id: row.id, published: false });
+        continue;
+      }
       const snapshot = await getSnapshot(row.id, type);
       if (snapshot) {
         hub.publish(row.id, snapshot);
-        snapshots.push(snapshot);
+        items.push(snapshot);
+      } else {
+        items.push({ order_id: row.id, published: false });
       }
     }
-    return snapshots;
+    return items;
   }
 
   return {

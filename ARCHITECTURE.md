@@ -234,7 +234,7 @@ sequenceDiagram
 6. Insert `order_status_history`; commit.
 7. Wake the local worker (plus polling fallback). Publish an SSE snapshot.
 
-If step 5 rolls back, no job exists; if the process crashes after commit before waking the worker, polling picks the job up within `WORKER_POLL_MS` (100 ms).
+If step 5 rolls back, no job exists; if the process crashes after commit before waking the worker, polling picks the job up within `WORKER_POLL_MS` (500 ms default; local enqueue wakes loops immediately).
 
 ### Cancellation
 
@@ -531,7 +531,7 @@ question ──▶ classifyIntent ──▶ resolve order (explicit id or find_l
 
 | Decision | Benefit | Cost / when to change |
 |---|---|---|
-| **PostgreSQL as queue** (`queue_jobs`, SKIP LOCKED) | Transactional enqueue with state change; no extra broker; easy local/CI; durable | Polling latency (mitigated by wake + 100ms poll); high job throughput eventually needs Redis/Streams/Kafka or tuned batching. For 50k orders/day it is far below limits. |
+| **PostgreSQL as queue** (`queue_jobs`, SKIP LOCKED) | Transactional enqueue with state change; no extra broker; easy local/CI; durable | Polling latency (mitigated by immediate local wake + 500ms fallback poll); high job throughput eventually needs Redis/Streams/Kafka or tuned batching. For 50k orders/day it is far below limits. |
 | **Single deployable, worker in process** | One thing to deploy/monitor; worker and API share code/config | Worker and API scale together; SSE hub and rate limiter are per instance. Queue and row locks are already multi-instance-safe. To scale: set `WORKER_ENABLED=false` on API instances and run worker-only instances, and move hub/limits to Redis. |
 | **`cube` + `earthdistance` over PostGIS** | Standard contrib, no PostGIS install; everything in one SQL statement with transactional locks | Fewer geospatial features; bounding box + exact distance only. Move to PostGIS `geography` for polygons/routing. |
 | **Live location as one upserted row per rider** | Tiny hot table, PK upsert, no stale-row cleanup; always exact latest point | History is a second write; high ping volumes need retention/partitioning. Redis GEO is the alternative if Postgres writes dominate. |
