@@ -35,6 +35,9 @@ export function loadConfig(env = process.env) {
     host: env.HOST || '0.0.0.0',
     logLevel: env.LOG_LEVEL || (nodeEnv === 'test' ? 'silent' : 'info'),
     trustProxy: toBool(env.TRUST_PROXY, isProduction),
+    // Business roles can be enabled for local demos, but public production
+    // registration must not let anyone mint restaurant or rider tokens.
+    allowPublicRoleRegistration: toBool(env.ALLOW_PUBLIC_ROLE_REGISTRATION, !isProduction),
 
     databaseUrl:
       env.DATABASE_URL ||

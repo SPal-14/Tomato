@@ -1,0 +1,42 @@
+databases:
+  - name: tomato-live-db
+    databaseName: tomato
+    user: tomato
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: tomato-live-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tomato-live-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        value: whsec_aiopen_r2_test
+      - key: ENABLE_EVAL_ACTORS
+        value: "true"
+      - key: ALLOW_PUBLIC_ROLE_REGISTRATION
+        value: "false"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: WORKER_ENABLED
+        value: "true"
+      - key: LOCATION_HISTORY_ENABLED
+        value: "false"
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false

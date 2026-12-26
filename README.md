@@ -48,7 +48,7 @@ Required contract endpoints (all implemented exactly):
 
 ## What is implemented
 
-- **M1 Auth & roles** — HS256 JWTs, four roles (`customer`, `restaurant`, `rider`, `admin`), registration/login/me, scrypt password hashing, role guards, field-level input validation, one error envelope everywhere: `{ "error": { "code", "message", "details"?, "request_id" } }`.
+- **M1 Auth & roles** — HS256 JWTs, four roles (`customer`, `restaurant`, `rider`, `admin`), registration/login/me, scrypt password hashing, role guards, field-level input validation, one error envelope everywhere: `{ "error": { "code", "message", "details"?, "request_id" } }`. Public production registration is customer-only by default; business roles require protected provisioning.
 - **M2 Order state machine & idempotency** — strict transitions, actor rules, payment gate, cancellation rules, audit history, `Idempotency-Key` creation (same key + same body replays; same key + different body is `409 IDEMPOTENCY_KEY_REUSED`; concurrent retries create one order).
 - **M3 Rider locations** — single-statement UPSERT into one live row per rider + optional append-only history, GiST `ll_to_earth` index for nearest queries, geohash cells, 60-second offline rule applied in every dispatch/ETA/status read.
 - **M4 Async dispatch** — PostgreSQL durable queue, worker loops decoupled from HTTP, nearest online rider in a 5 km radius, 30-second offers, handoff to the next rider on timeout, hard guarantees against double assignment and capacity overflow under parallel dispatches.
@@ -220,7 +220,7 @@ Base path `/api`. Authenticated calls use `Authorization: Bearer <JWT>`. Errors 
 ### Auth
 | Method & path | Description |
 |---|---|
-| `POST /api/auth/register` | Register `customer`, `restaurant`, or `rider`. Returns JWT + user. |
+| `POST /api/auth/register` | Register a customer. Local/demo role registration is configurable; production defaults to customer-only. Returns JWT + user. |
 | `POST /api/auth/login` | Email + password → JWT. |
 | `GET /api/auth/me` | Current user. |
 
@@ -466,7 +466,9 @@ This project was built with an AI coding agent (OpenCode, model DeepSeek V4.1 Fl
 | Docs & OpenAPI | Drafted README, ARCHITECTURE, OpenAPI 3.0 document and custom `/docs` UI | Endpoints checked against running server and OpenAPI path list asserted in tests |
 | Runtime AI | Support agent uses deterministic tool calling; optional LLM layer only rephrases grounded drafts (`LLM_API_KEY`, disabled by default) | Tests assert answers match live order state; `generated_by` exposes whether an LLM was used; tool trace returned |
 
-No secrets, tokens, or private credentials were provided to the AI; `.env` is git-ignored and only `.env.example` placeholders are committed. AI-generated code was not assumed correct: every claim in this README is backed by a test, a measured run, or the linked source file.
+Public business-role registration is disabled in production by default (`ALLOW_PUBLIC_ROLE_REGISTRATION=false`). Enable it only behind a trusted provisioning flow.
+
+No secrets or private credentials are committed; `.env` is git-ignored and only `.env.example` placeholders are committed. AI-generated code was not assumed correct: claims in this README are backed by the tests, measured runs, or linked source files.
 
 ---
 

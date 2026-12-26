@@ -211,7 +211,7 @@ export const openApiSpec = {
     '/api/auth/register': {
       post: {
         tags: ['Auth'],
-        summary: 'Register a customer, restaurant or rider',
+        summary: 'Register a customer (business roles depend on deployment configuration)',
         security: [],
         requestBody: {
           required: true,
@@ -223,7 +223,7 @@ export const openApiSpec = {
                 properties: {
                   email: { type: 'string', format: 'email' },
                   password: { type: 'string', minLength: 8 },
-                  role: { type: 'string', enum: ['customer', 'restaurant', 'rider'], default: 'customer' },
+                  role: { type: 'string', enum: ['customer', 'restaurant', 'rider'], default: 'customer', description: 'Production deployments reject restaurant/rider self-registration unless ALLOW_PUBLIC_ROLE_REGISTRATION=true.' },
                   name: { type: 'string' },
                   lat: { type: 'number' },
                   lng: { type: 'number' },
@@ -235,7 +235,7 @@ export const openApiSpec = {
             },
           },
         },
-        responses: { 201: { description: 'Account created; returns JWT and user' }, 400: { $ref: '#/components/responses/ErrorResponse' }, 409: { $ref: '#/components/responses/ErrorResponse' } },
+        responses: { 201: { description: 'Account created; returns JWT and user' }, 400: { $ref: '#/components/responses/ErrorResponse' }, 403: { $ref: '#/components/responses/ErrorResponse', description: 'Business-role registration is disabled' }, 409: { $ref: '#/components/responses/ErrorResponse' } },
       },
     },
     '/api/auth/login': {

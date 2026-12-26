@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { FieldValidator, EMAIL_REGEX, isPlainObject } from '../../lib/validate.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
-import { conflict, unauthorized, notFound } from '../../lib/errors.js';
+import { conflict, forbidden, unauthorized, notFound } from '../../lib/errors.js';
 import { isLatitude, isLongitude } from '../../lib/geo.js';
 
 function publicUser(row, config) {
@@ -40,6 +40,10 @@ export async function registerAuthRoutes(app, { pool, config, auth }) {
       v.add(lat === undefined ? 'lat' : 'lng', 'lat and lng must be provided together');
     }
     v.throwIfInvalid();
+
+    if (role !== 'customer' && !config.allowPublicRoleRegistration) {
+      throw forbidden('Public registration is limited to customer accounts; ask an admin to provision this role');
+    }
 
     const normalizedEmail = email;
     const existing = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);

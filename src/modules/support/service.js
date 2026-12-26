@@ -5,6 +5,22 @@ import { createSupportTools } from './tools.js';
 import { fetchOrderFacts } from './tools.js';
 
 const UUID_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
+const UUIDS_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi;
+const ORDER_STATUS_IN_TEXT = /\b(PLACED|ACCEPTED|READY|PICKED[_ -]UP|DELIVERED|CANCELLED)\b/gi;
+
+function normalizedStatuses(text) {
+  return [...String(text || '').matchAll(ORDER_STATUS_IN_TEXT)].map((match) => match[1].replace(' ', '_').toUpperCase());
+}
+
+/** Reject LLM rewrites that introduce an order ID or status absent from facts. */
+export function isSafeGroundedRewrite(rewrite, draft) {
+  if (typeof rewrite !== 'string' || rewrite.trim().length === 0) return false;
+  const draftStatuses = new Set(normalizedStatuses(draft));
+  if (normalizedStatuses(rewrite).some((status) => !draftStatuses.has(status))) return false;
+
+  const draftIds = new Set((draft.match(UUIDS_IN_TEXT) || []).map((id) => id.toLowerCase()));
+  return (rewrite.match(UUIDS_IN_TEXT) || []).every((id) => draftIds.has(id.toLowerCase()));
+}
 
 export function classifyIntent(question) {
   const q = String(question || '').toLowerCase();
@@ -173,7 +189,8 @@ async function polishWithLlm({ config, question, draft, facts }) {
     if (!response.ok) return null;
     const json = await response.json();
     const content = json?.choices?.[0]?.message?.content;
-    return typeof content === 'string' && content.trim().length > 0 ? content.trim() : null;
+    const candidate = typeof content === 'string' ? content.trim() : '';
+    return isSafeGroundedRewrite(candidate, draft) ? candidate : null;
   } catch {
     return null;
   } finally {
